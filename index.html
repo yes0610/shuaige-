@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>宽肩窄腰 · 薄肌训练计划</title>
+<style>
+/* ===== 设计变量 ===== */
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1d2330; --sub:#677084; --line:#e7ebf2;
+  --accent:#3a6df0; --accent-soft:#eaf0ff; --accent2:#12b886; --accent2-soft:#e6f8f1;
+  --warn:#e03e3e; --warn-soft:#fdecec; --ok:#0f9d6b;
+  --shadow:0 2px 10px rgba(28,40,70,.06); --shadow-lg:0 8px 30px rgba(28,40,70,.10);
+  --radius:16px; --nav-h:0px;
+}
+[data-theme="dark"]{
+  --bg:#0e1117; --card:#171b23; --ink:#e8edf6; --sub:#9aa6bb; --line:#262c38;
+  --accent:#5b8bff; --accent-soft:#1b2742; --accent2:#2fd6a0; --accent2-soft:#10302a;
+  --warn:#ff6b6b; --warn-soft:#3a1c1c; --ok:#36d399;
+  --shadow:0 2px 10px rgba(0,0,0,.4); --shadow-lg:0 8px 30px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overflow-x:hidden;width:100%}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.6;font-size:15px;
+  padding-bottom:calc(68px + env(safe-area-inset-bottom)); /* 给底部栏留位 */
+  transition:background .3s,color .3s;
+  -webkit-font-smoothing:antialiased;
+}
+/* ===== 顶栏 ===== */
+header{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;padding:clamp(16px,4.5vw,22px) clamp(14px,4vw,18px) clamp(14px,3.5vw,16px);position:relative;
+}
+header h1{margin:0;font-size:clamp(18px,5vw,21px);font-weight:800;letter-spacing:.5px;line-height:1.3}
+header p{margin:5px 0 0;font-size:clamp(11.5px,3.2vw,12.5px);opacity:.92}
+.theme-btn{
+  position:absolute;top:16px;right:14px;width:38px;height:38px;border-radius:50%;
+  border:none;background:rgba(255,255,255,.18);color:#fff;font-size:17px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);
+  transition:transform .2s,background .2s;
+}
+.theme-btn:active{transform:scale(.9)}
+/* ===== 顶部标签导航 ===== */
+nav{
+  position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);
+  display:flex;gap:7px;overflow-x:auto;padding:9px 12px;scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:13px;font-weight:600;
+  padding:7px 14px;border-radius:20px;white-space:nowrap;cursor:pointer;flex:0 0 auto;transition:.18s;
+}
+nav button:hover{background:var(--accent-soft);color:var(--accent)}
+nav button.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(58,109,240,.35)}
+/* ===== 布局 ===== */
+main{max-width:900px;margin:0 auto;padding:16px 14px 30px}
+section{display:none;animation:fade .25s ease}
+section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+h2{font-size:18px;margin:2px 0 12px;padding-left:11px;border-left:4px solid var(--accent)}
+h3{font-size:15px;margin:18px 0 8px}
+.muted{color:var(--sub);font-size:13px}
+ul{margin:8px 0;padding-left:20px} li{margin:5px 0}
+/* ===== 首页信息 ===== */
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(120px,21vw,190px),1fr));gap:10px}
+.info .it{background:var(--accent-soft);border-radius:12px;padding:10px 12px}
+.info .it .k{font-size:11.5px;color:var(--sub)}
+.info .it .v{font-size:14px;font-weight:700;color:var(--ink);margin-top:2px}
+/* 今日训练卡 */
+.today{
+  display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--accent-soft),var(--accent2-soft));
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0;cursor:pointer;
+}
+.today .ring{flex:0 0 auto}
+.today .tx{min-width:0;flex:1}
+.today .tx h3{margin:0;font-size:16px;color:var(--accent)}
+.today .tx p{margin:3px 0 0;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+.today .go{margin-left:auto;flex-shrink:0;font-size:13px;color:var(--accent);font-weight:700;white-space:nowrap}
+/* 模块卡片 */
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(140px,28vw,240px),1fr));gap:11px;margin-top:6px}
+.mod{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);cursor:pointer;transition:.18s;position:relative;overflow:hidden}
+.mod:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:var(--accent)}
+.mod .n{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:800;align-items:center;justify-content:center;margin-bottom:9px}
+.mod h4{margin:0 0 4px;font-size:14px}
+.mod p{margin:0;font-size:12px;color:var(--sub)}
+/* ===== 计划：训练日 ===== */
+.daycard{border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.dayhead{display:flex;align-items:center;gap:10px;padding:13px 15px;background:var(--accent-soft);border-bottom:1px solid var(--line)}
+.dayhead .dn{font-size:15px;font-weight:800;color:var(--accent)}
+.dayhead .ds{font-size:12.5px;color:var(--sub)}
+.dayhead .dr{margin-left:auto;font-size:12px;color:var(--sub);background:var(--card);border:1px solid var(--line);padding:3px 9px;border-radius:20px}
+.dayhead .preset{margin-left:auto;width:34px;height:34px;border-radius:50%;border:none;background:var(--card);color:var(--accent);font-size:14px;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.dayhead .preset:hover{background:var(--accent);color:#fff}
+/* 动作行 */
+.ex{border-bottom:1px solid var(--line);padding:12px 15px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:flex-start}
+.ex:last-child{border-bottom:none}
+.ex .chk{appearance:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);background:var(--card);cursor:pointer;flex:0 0 auto;margin-top:2px;position:relative;transition:.15s}
+.ex .chk:checked{background:var(--accent);border-color:var(--accent)}
+.ex .chk:checked::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+.ex .body{min-width:0}
+.ex .ename{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ex .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:20px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tag.g{background:var(--accent2-soft);color:var(--accent2)}
+.tag.r{background:var(--warn-soft);color:var(--warn)}
+.ex .tip{font-size:12.5px;color:var(--sub);margin-top:6px}
+.ex .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
+.ex .timer{font-size:11.5px;color:var(--accent);background:var(--accent-soft);border:none;padding:5px 10px;border-radius:20px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ex .timer:active{transform:scale(.94)}
+.ex.done .ename{text-decoration:line-through;color:var(--sub)}
+.dayfoot{display:flex;align-items:center;gap:10px;padding:10px 15px;background:var(--card)}
+.dayfoot .bar{flex:1;height:7px;border-radius:20px;background:var(--line);overflow:hidden}
+.dayfoot .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.dayfoot .pct{font-size:12.5px;font-weight:700;color:var(--accent)}
+.dayfoot .reset{border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:12px;padding:5px 11px;border-radius:20px;cursor:pointer}
+/* 热身/拉伸盒 */
+.box{border-radius:12px;padding:12px 14px;font-size:13px;margin:12px 0;line-height:1.7}
+.box.ok{background:var(--accent2-soft);border:1px solid #bfe6d8;color:#1c6b52}
+[data-theme="dark"] .box.ok{color:var(--accent2)}
+.box.w{background:var(--warn-soft);border:1px solid #f3c9c4;color:#8a2b22}
+[data-theme="dark"] .box.w{color:var(--warn)}
+.chip{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:12px;padding:2px 9px;border-radius:20px;margin:2px 4px 2px 0;font-weight:600}
+.chip.g{background:var(--accent2-soft);color:var(--accent2)}
+/* 表格（原则/周期等） */
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-weight:700;color:var(--accent)}
+tr:nth-child(even) td{background:var(--bg)}
+/* ===== 悬浮计时器 ===== */
+.fab-timer{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;width:58px;height:58px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:22px;cursor:pointer;box-shadow:var(--shadow-lg);display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.fab-timer:active{transform:scale(.9)}
+.timer-panel{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:50;width:min(248px,calc(100vw - 28px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);padding:16px;display:none;animation:pop .2s ease}
+.timer-panel.show{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.timer-panel .tt{text-align:center;font-size:13px;color:var(--sub);margin-bottom:8px}
+.timer-ring{position:relative;width:150px;height:150px;margin:0 auto}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring .time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.timer-ring .time b{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.timer-ring .time span{font-size:11px;color:var(--sub)}
+.timer-presets{display:flex;gap:7px;justify-content:center;margin:12px 0 6px}
+.timer-presets button{border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:12px;padding:5px 10px;border-radius:20px;cursor:pointer;font-weight:600}
+.timer-presets button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.timer-ctrl{display:flex;gap:8px;margin-top:8px}
+.timer-ctrl button{flex:1;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:700;cursor:pointer}
+.timer-ctrl .start{background:var(--accent);color:#fff}
+.timer-ctrl .reset{background:var(--line);color:var(--ink)}
+/* ===== 底部快捷栏 ===== */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--card);border-top:1px solid var(--line);
+  display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 14px rgba(0,0,0,.06)}
+.tabbar button{flex:1;border:none;background:none;color:var(--sub);font-size:11px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0}
+.tabbar button .ic{font-size:19px;line-height:1}
+.tabbar button.active{color:var(--accent)}
+/* ===== 响应式 ===== */
+@media(max-width:760px){
+  .dayhead .preset{display:flex}
+}
+@media(max-width:480px){
+  main{padding:14px 12px 30px}
+  .card{padding:15px}
+  h2{font-size:17px}
+  table{font-size:12px}
+  th,td{padding:6px 7px}
+}
+@media(max-width:420px){
+  .ex{grid-template-columns:auto 1fr;row-gap:8px}
+  .ex .side{grid-column:1 / -1;flex-direction:row;justify-content:flex-start;align-items:center}
+  .dayhead{padding:12px 13px}
+  .ex{padding:11px 13px}
+  .dayfoot{padding:9px 13px}
+}
+@media(max-width:360px){
+  header h1{font-size:17px}
+  .info .it{padding:8px 10px}
+  .info .it .v{font-size:13px}
+  .mod h4{font-size:13.5px}
+  .timer-ring{width:128px;height:128px}
+  .timer-ring svg{width:128px;height:128px}
+  .timer-ring .time b{font-size:30px}
+}
+</style>
+</head>
+<body data-theme="light">
+
+<header>
+  <h1>宽肩窄腰 · 薄肌训练</h1>
+  <p>一周四练 · 上肢偏置 · 多模块直达</p>
+  <button class="theme-btn" id="themeBtn" title="切换夜间模式">🌙</button>
+</header>
+
+<nav id="nav">
+  <button data-t="home" class="active">首页</button>
+  <button data-t="blog">博主清单</button>
+  <button data-t="plan">一周四练</button>
+  <button data-t="rule">执行原则</button>
+  <button data-t="diet">饮食预算</button>
+  <button data-t="me">个人调整</button>
+  <button data-t="cycle">周期安排</button>
+</nav>
+
+<main>
+  <!-- ========== 首页 ========== -->
+  <section id="home" class="active">
+    <div class="card">
+      <div class="info">
+        <div class="it"><div class="k">目标</div><div class="v">宽肩·窄腰·薄肌</div></div>
+        <div class="it"><div class="k">体型</div><div class="v">182 / 76kg</div></div>
+        <div class="it"><div class="k">频率</div><div class="v">4 天 / 周</div></div>
+        <div class="it"><div class="k">场地</div><div class="v">商业健身房</div></div>
+        <div class="it"><div class="k">经验</div><div class="v">有点基础</div></div>
+        <div class="it"><div class="k">单次</div><div class="v">45–60 min</div></div>
+        <div class="it"><div class="k">预算</div><div class="v">¥300 启动</div></div>
+        <div class="it"><div class="k">方向</div><div class="v">谭成义自然健美</div></div>
+      </div>
+    </div>
+
+    <div class="today" id="todayCard">
+      <div class="ring" id="todayRing"></div>
+      <div class="tx">
+        <h3 id="todayTitle">今日训练</h3>
+        <p id="todayDesc">点击查看今日安排</p>
+      </div>
+      <div class="go">去训练 ›</div>
+    </div>
+
+    <h2>模块直达</h2>
+    <div class="mods">
+      <div class="mod" data-go="blog"><span class="n">1</span><h4>权威博主清单</h4><p>按用途分类，自学跟练不踩坑</p></div>
+      <div class="mod" data-go="plan"><span class="n">2</span><h4>一周四练计划</h4><p>逐日动作/组次/热身/拉伸</p></div>
+      <div class="mod" data-go="rule"><span class="n">3</span><h4>执行关键原则</h4><p>点/容量/重量/恢复</p></div>
+      <div class="mod" data-go="diet"><span class="n">4</span><h4>饮食与 ¥300</h4><p>热量/蛋白/钱怎么花</p></div>
+      <div class="mod" data-go="me"><span class="n">5</span><h4>个人化调整</h4><p>针对你的体型微调</p></div>
+      <div class="mod" data-go="cycle"><span class="n">6</span><h4>周期安排</h4><p>4–6 周进阶 + 减载</p></div>
+    </div>
+  </section>
+
+  <!-- ========== 博主 ========== -->
+  <section id="blog">
+    <div class="card">
+      <h2>一、权威博主清单（按用途）</h2>
+      <p class="muted">来自公开资料，按有用顺序排。系统学动作/理念先搜这些号，免费内容够用 3–6 个月。</p>
+      <h3>科学增肌 / 计划设计（主线）</h3>
+      <ul>
+        <li><b>凯圣王</b> — 体系化，当免费教练用。</li>
+        <li><b>谭成义</b> — 自然健美四原则：低容量、每肌群每周2次、复合动作、60分钟内。</li>
+        <li><b>听吴说fit</b> — 交大生物学博士/NSCA-CPT，学术拆解动作与营养。</li>
+        <li><b>帅soserious</b> — 硬核科普、破除谣言。</li>
+        <li><b>叔贵</b> — 大众向入门友好。</li>
+        <li><b>舒雨帆《如何设计健身计划》</b> — 专讲给自己排计划。</li>
+      </ul>
+      <h3>体态 / 核心稳定（窄腰防圆肩）</h3>
+      <ul><li><b>左敬与功能性训练</b>（NSCA-CSCS）— 核心稳定、单侧力量、动作模式整合。</li></ul>
+      <h3>游泳（低冲击有氧恢复）</h3>
+      <ul><li><b>梦觉教游泳</b>、<b>Aimee游泳学堂</b> — 可作 30 分钟恢复日。</li></ul>
+      <h3>自然增肌励志（形体参考）</h3>
+      <ul>
+        <li><b>自律龙哥爱健身</b>、<b>Ash励志健身</b>（瘦子→倒三角）— 别信速成。</li>
+        <li><span class="chip g">国际循证</span> 肩背生物力学可搜 <b>Jeff Nippard</b>（侧平举、引体机制）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== 计划 ========== -->
+  <section id="plan">
+    <div class="card">
+      <h2>二、一周四练计划（上肢偏置）</h2>
+      <p><b>排期：</b>周一推 ／ 周二拉 ／ 周三休 ／ 周四腿 ／ 周五休 ／ 周六肩+臂 ／ 周日休（同肌群间隔 ≥48h）。</p>
+      <p><b>每次结构：</b>动态热身 5–8min → 主训 → 力量后有氧 10–15min → 练后拉伸 5min。</p>
+      <div class="box ok"><b>练前动态热身：</b>①升温2min（快走/划船）②关节活动2min（肩绕环/胸椎旋/髋绕环/踝泵）③动态激活3–4min（徒手深蹲/鸟狗式/高抬腿/侧弓步）④主项 50%、70% 各 1 组热身。<br><b>练后拉伸：</b>每个 20–30s×2 组（胸/背阔/肩前束/髋屈肌/股四/腘绳/小腿）。练前不做长时间静态拉伸。</div>
+      <div id="dayList"></div>
+      <div class="box ok"><b>核心（谭成义自然健美方向）：</b>低容量、后链优先、行程吃满+离心控制。山羊挺身练竖脊肌+臀（后链核心、护腰、撑躯干厚度）；反向卷腹（仰卧骨盆后倾抬髋）<b>练下腹、不悬垂</b>；卷腹是脊柱屈曲 30-40° 而非坐起。每周核心练 2 次，<b>不做负重侧屈</b>（避免腰变粗）。</div>
+      <p class="muted">力量后有氧：坡度快走（坡度10-12，速度4-5）10-15min。不狂跑步（易把大腿跑粗）。</p>
+    </div>
+  </section>
+
+  <!-- ========== 原则 ========== -->
+  <section id="rule">
+    <div class="card">
+      <h2>三、执行关键原则</h2>
+      <table><tr><th>维度</th><th>要点</th></tr>
+        <tr><td>渐进超负荷</td><td>双进展：主项能轻松完成目标次数上限 → 下次 +2.5-5% 重量（杠铃约+2.5-5kg，哑铃约+1-2.5kg）或每组+1-2 次。记日志。</td></tr>
+        <tr><td>容量</td><td>每肌群每周 10-20 组（已覆盖）；总容量周增幅 ≤10%。</td></tr>
+        <tr><td>强度/重量</td><td>按表中"重量"列执行；每组最后 1-2 次吃力但动作不变形，不每次力竭更可持续。</td></tr>
+        <tr><td>有氧</td><td>坡度快走为主减腰腹大腿脂肪；不靠长跑催粗大腿。</td></tr>
+        <tr><td>恢复</td><td>睡眠 7-9h；同肌群间隔 ≥48h；肩膝不适立刻降重。</td></tr>
+        <tr><td>热身/放松</td><td>动态热身 5-8min；练后拉伸+泡沫轴滚大腿前侧/胸。</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ========== 饮食 ========== -->
+  <section id="diet">
+    <div class="card">
+      <h2>四、饮食与 ¥300 预算</h2>
+      <h3>热量</h3>
+      <p>瘦胖子 → 轻缺口 recomp：维持 2700-2800，吃 <b>2400-2500 kcal/天</b>（周掉 0.2-0.5kg 脂肪且保肌）。</p>
+      <h3>蛋白质</h3>
+      <p>1.6-2.2 g/kg（76kg ≈ <b>135-165 g/天</b>）。鸡胸/蛋/奶/豆腐/鱼虾优先，食堂够。控糖控酒。</p>
+      <h3>¥300 怎么花</h3>
+      <ul><li>① 桶装乳清蛋白粉 ≈ ¥200-280（补缺口）</li><li>② 泡沫轴 + 弹力带 ≈ ¥40-60（放松/激活）</li></ul>
+      <div class="box w">300 元极少，<b>不买私教、不买速成课</b>。博主免费内容够学 3-6 个月。补剂是「补」不是「主」，先把饭吃够。</div>
+    </div>
+  </section>
+
+  <!-- ========== 个人 ========== -->
+  <section id="me">
+    <div class="card">
+      <h2>五、结合你个人情况的小调整</h2>
+      <ul>
+        <li><b>瘦胖子：</b>上肢增肌 + 全身轻缺口双线，不单纯狂有氧。</li>
+        <li><b>四肢细→薄肌：</b>中高次数（10-20）塑形，不追极致大重量。</li>
+        <li><b>大腿+肚子肉：</b>控热量+坡度快走；深蹲控 3×10-12 不催粗。</li>
+        <li><b>有点基础：</b>前 2-4 周动作标准优先，重量别贪。</li>
+        <li><b>商业健身房：</b>器械齐全按计划执行，不用自创。</li>
+        <li><b>游泳教练：</b>游泳作低冲击有氧恢复（30min，不计入力量容量）。</li>
+        <li><b>不适合出镜：</b>计划可做成文字打卡表分享，轻量内容化变现。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== 周期 ========== -->
+  <section id="cycle">
+    <div class="card">
+      <h2>六、周期安排（4–6 周 + 减载）</h2>
+      <table><tr><th>阶段</th><th>时间</th><th>重点</th></tr>
+        <tr><td>动作模式学习</td><td>第1-2周</td><td>轻负荷找发力感，轨迹做对，不冲重量。</td></tr>
+        <tr><td>容量建立</td><td>第3-4周</td><td>按表执行，主项双进展，记每组重量次数。</td></tr>
+        <tr><td>强化</td><td>第5-6周</td><td>渐进加重，容量近上限，质量不降。</td></tr>
+        <tr><td>减载周</td><td>第6周末</td><td>容量/强度降 40-50%（重量×60%、组数减半）。</td></tr>
+      </table>
+      <h3>监测（每 2 周）</h3>
+      <ul>
+        <li><b>体重</b>：缓降或持平（掉太快=掉肌，加回热量）。</li>
+        <li><b>腰围</b>（肚脐）：降 1-3cm 为达标信号。</li>
+        <li><b>肩围/臂围</b>：升或持平=增肌。</li>
+        <li><b>力量</b>：主项能稳定加重。</li>
+        <li><b>拍照</b>：正/侧/背同光同角最直观。</li>
+      </ul>
+      <div class="box w"><b>4 大预警（立即停训就医）：</b>剧痛&gt;72h ／ 酱油色尿 ／ 无诱因心悸 ／ 不明恶心呕吐。</div>
+    </div>
+  </section>
+</main>
+
+<!-- 悬浮计时器按钮 + 面板 -->
+<button class="fab-timer" id="fabTimer" title="组间计时">⏱</button>
+<div class="timer-panel" id="timerPanel">
+  <div class="tt">组间休息计时</div>
+  <div class="timer-ring">
+    <svg width="150" height="150">
+      <circle cx="75" cy="75" r="68" fill="none" stroke="var(--line)" stroke-width="9"/>
+      <circle id="ringProg" cx="75" cy="75" r="68" fill="none" stroke="var(--accent)" stroke-width="9"
+        stroke-linecap="round" stroke-dasharray="427" stroke-dashoffset="0"/>
+    </svg>
+    <div class="time"><b id="timeText">60</b><span id="timeState">就绪</span></div>
+  </div>
+  <div class="timer-presets" id="presets">
+    <button data-s="45">45s</button>
+    <button data-s="60" class="on">60s</button>
+    <button data-s="90">90s</button>
+  </div>
+  <div class="timer-ctrl">
+    <button class="start" id="timerStart">开始</button>
+    <button class="reset" id="timerReset">重置</button>
+  </div>
+</div>
+
+<!-- 底部快捷栏 -->
+<div class="tabbar" id="tabbar">
+  <button data-t="home"><span class="ic">🏠</span>首页</button>
+  <button data-t="plan"><span class="ic">🏋️</span>训练</button>
+  <button id="tabTimer"><span class="ic">⏱</span>计时</button>
+  <button id="tabTheme"><span class="ic">🌙</span>夜间</button>
+</div>
+
+<script>
+/* ========== 训练日数据 ========== */
+const DAYS = [
+  { key:'push', name:'日 1 · 推', sub:'胸 + 肩前中束 + 三头', sched:'周一',
+    ex:[
+      {n:'杠铃卧推', note:'含2组热身', sets:'4×8-10', rest:90, w:'50kg', tip:'肩胛下沉，胸主导，肘45-70°', t:'胸'},
+      {n:'哑铃肩上推举', sets:'3×10-12', rest:75, w:'20/只', tip:'核心不塌腰', t:'肩'},
+      {n:'上斜哑铃卧推 30°', sets:'3×10-12', rest:75, w:'22.5/只', tip:'练上胸拉高胸廓', t:'上胸'},
+      {n:'哑铃侧平举（宽肩核心）', sets:'3×15-20', rest:45, w:'7.5/只', tip:'轻重量慢控制，宁轻勿甩', t:'中束', g:true},
+      {n:'绳索下压', sets:'3×12-15', rest:45, w:'25kg', tip:'大臂贴身', t:'三头'},
+    ]},
+  { key:'pull', name:'日 2 · 拉', sub:'背 + 二头（背阔宽度）', sched:'周二',
+    ex:[
+      {n:'引体 / 高位下拉', sets:'4×8-10', rest:90, w:'自重 / 下拉55kg', tip:'先沉肩胛拉胸向杆', t:'背阔'},
+      {n:'哑铃单臂划船', sets:'3×10-12/臂', rest:75, w:'25/只', tip:'单臂支撑稳定，拉向髋挤背阔', t:'厚度'},
+      {n:'坐姿绳索划船', sets:'3×12-15', rest:60, w:'45kg', tip:'末端挤肩胛', t:'中背'},
+      {n:'面拉', sets:'3×15-20', rest:45, w:'20kg', tip:'后束 + 肩袖', t:'后束', g:true},
+      {n:'弯举 / 锤式弯举', sets:'3×12-15', rest:45, w:'12.5/只', tip:'不甩', t:'二头'},
+    ]},
+  { key:'legs', name:'日 3 · 腿', sub:'控量不催粗', sched:'周四',
+    ex:[
+      {n:'杠铃深蹲', sets:'3×10-12', rest:90, w:'60kg', tip:'膝对脚尖，重心足中', t:'股四'},
+      {n:'罗马尼亚硬拉', sets:'3×10-12', rest:75, w:'60kg', tip:'髋后推背挺', t:'腘绳'},
+      {n:'保加利亚分腿蹲', sets:'3×12/腿', rest:60, w:'15/只', tip:'前膝对脚尖', t:'单腿'},
+      {n:'腿弯举', sets:'2×15', rest:45, w:'35kg', tip:'顶峰收缩', t:'腘绳'},
+      {n:'反向卷腹（骨盆后倾版）', sets:'3×12-15', rest:45, w:'自重', tip:'仰卧不悬垂，下腹卷骨盆', t:'下腹', g:true},
+      {n:'卷腹（脊柱屈曲版）', sets:'3×15-20', rest:45, w:'自重', tip:'脊柱屈曲30-40°，脖不发力', t:'上腹'},
+    ]},
+  { key:'shoulder', name:'日 4 · 肩+臂', sub:'宽肩专项', sched:'周六',
+    ex:[
+      {n:'哑铃侧平举（中束）', sets:'4×15-20', rest:45, w:'7.5/只', tip:'轻重量顶峰停', t:'中束', g:true},
+      {n:'哑铃前平举', sets:'3×12-15', rest:45, w:'10/只', tip:'前束', t:'前束'},
+      {n:'反向飞鸟', sets:'3×15-20', rest:45, w:'10/只', tip:'后束', t:'后束', g:true},
+      {n:'绳索下压 + 双杠臂屈伸', sets:'3×15 / 3×10-12', rest:45, w:'25kg / 自重', tip:'三头', t:'三头'},
+      {n:'牧师凳弯举 + 锤式', sets:'3×12 / 3×12', rest:45, w:'12.5/只', tip:'二头/臂外侧', t:'二头'},
+      {n:'山羊挺身', sets:'3×12-15', rest:45, w:'自重', tip:'后链核心，行程吃满、顶峰夹臀', t:'后链', g:true},
+      {n:'反向卷腹（骨盆后倾版）', sets:'3×12-15', rest:45, w:'自重', tip:'仰卧不悬垂，下腹卷骨盆', t:'下腹'},
+    ]},
+];
+
+/* ========== 导航 ========== */
+const nav=document.getElementById('nav');
+const tabbar=document.getElementById('tabbar');
+const secs=document.querySelectorAll('main section');
+function go(t){
+  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+  tabbar.querySelectorAll('button[data-t]').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+  secs.forEach(s=>s.classList.toggle('active',s.id===t));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(t==='plan') renderPlan();
+}
+nav.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+tabbar.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
+document.querySelectorAll('.mod').forEach(m=>m.onclick=()=>go(m.dataset.go));
+document.getElementById('todayCard').onclick=()=>go('plan');
+
+/* ========== 本地存储 ========== */
+const LS_DONE='fit_done_v1', LS_THEME='fit_theme_v1';
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;}
+function loadDone(){try{return JSON.parse(localStorage.getItem(LS_DONE))||{}}catch(e){return{}}}
+function saveDone(o){localStorage.setItem(LS_DONE,JSON.stringify(o));}
+
+/* ========== 渲染计划 ========== */
+let done=loadDone();
+const tk=todayKey();
+if(!done[tk])done[tk]={};
+function renderPlan(){
+  const wrap=document.getElementById('dayList');
+  wrap.innerHTML='';
+  DAYS.forEach((d,di)=>{
+    const card=document.createElement('div');
+    card.className='daycard';
+    let rows='';
+    d.ex.forEach((e,ei)=>{
+      const id=`${di}_${ei}`;
+      const checked=done[tk][id]? 'checked':'';
+      rows+=`<div class="ex${done[tk][id]?' done':''}" data-id="${id}">
+        <input type="checkbox" class="chk" ${checked}>
+        <div class="body">
+          <div class="ename">${e.n}</div>
+          <div class="tags">
+            <span class="tag">${e.sets}</span>
+            <span class="tag">休 ${e.rest}s</span>
+            <span class="tag r">${e.w}</span>
+            <span class="tag${e.g?' g':''}">${e.t}</span>
+          </div>
+          <div class="tip">${e.tip}</div>
+        </div>
+        <div class="side"><button class="timer" data-rest="${e.rest}">⏱ ${e.rest}s</button></div>
+      </div>`;
+    });
+    card.innerHTML=`<div class="dayhead">
+        <div><div class="dn">${d.name}</div><div class="ds">${d.sub}</div></div>
+        <button class="preset" data-day="${di}">⏱</button>
+        <div class="dr">${d.sched}</div>
+      </div>${rows}
+      <div class="dayfoot">
+        <div class="bar"><i></i></div>
+        <div class="pct">0%</div>
+        <button class="reset" data-day="${di}">重置</button>
+      </div>`;
+    wrap.appendChild(card);
+  });
+  // 绑定
+  wrap.querySelectorAll('.chk').forEach(c=>{
+    c.onchange=()=>{
+      const ex=c.closest('.ex'); const id=ex.dataset.id;
+      done[tk][id]=c.checked; saveDone(done);
+      ex.classList.toggle('done',c.checked);
+      updateBar(ex.closest('.daycard'));
+    };
+  });
+  wrap.querySelectorAll('.timer').forEach(b=>b.onclick=()=>{openTimer(parseInt(b.dataset.rest));});
+  wrap.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{
+    const di=parseInt(b.dataset.day); const firstRest=DAYS[di].ex[0].rest;
+    openTimer(firstRest);
+  });
+  wrap.querySelectorAll('.dayfoot .reset').forEach(b=>b.onclick=()=>{
+    const di=parseInt(b.dataset.day);
+    DAYS[di].ex.forEach((e,ei)=>{delete done[tk][`${di}_${ei}`];});
+    saveDone(done); renderPlan();
+  });
+  wrap.querySelectorAll('.daycard').forEach(updateBar);
+}
+function updateBar(card){
+  const total=card.querySelectorAll('.chk').length;
+  const ok=card.querySelectorAll('.chk:checked').length;
+  const pct=total? Math.round(ok/total*100):0;
+  card.querySelector('.bar i').style.width=pct+'%';
+  card.querySelector('.pct').textContent=pct+'%';
+}
+
+/* ========== 今日训练 ========== */
+function setupToday(){
+  const map={0:'rest',1:'push',2:'pull',3:'rest',4:'legs',5:'rest',6:'shoulder'};
+  const wd=new Date().getDay();
+  const k=map[wd];
+  const ring=document.getElementById('todayRing');
+  const title=document.getElementById('todayTitle');
+  const desc=document.getElementById('todayDesc');
+  if(k==='rest'){
+    title.textContent='今日休息日';
+    desc.textContent='轻散步 / 游泳 30min 恢复，保证睡眠 7-9h';
+    ring.innerHTML=ringSVG(100,'#12b886');
+  }else{
+    const d=DAYS.find(x=>x.key===k);
+    const total=d.ex.length;
+    const ok=d.ex.filter((e,i)=>done[tk][`${DAYS.indexOf(d)}_${i}`]).length;
+    const pct=total?Math.round(ok/total*100):0;
+    title.textContent=d.name;
+    desc.textContent=`${d.sub} · 今日已完成 ${ok}/${total}`;
+    ring.innerHTML=ringSVG(pct,'#3a6df0');
+  }
+}
+function ringSVG(pct,color){
+  const r=20,c=2*Math.PI*r,off=c*(1-pct/100);
+  return `<svg width="56" height="56" viewBox="0 0 56 56">
+    <circle cx="28" cy="28" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/>
+    <circle cx="28" cy="28" r="${r}" fill="none" stroke="${color}" stroke-width="5"
+      stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"
+      transform="rotate(-90 28 28)" style="transition:stroke-dashoffset .4s"/>
+    <text x="28" y="32" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${pct}%</text>
+  </svg>`;
+}
+
+/* ========== 计时器 ========== */
+const fab=document.getElementById('fabTimer');
+const panel=document.getElementById('timerPanel');
+const ringProg=document.getElementById('ringProg');
+const timeText=document.getElementById('timeText');
+const timeState=document.getElementById('timeState');
+const CIRC=2*Math.PI*68;
+let total=60, remain=60, timerId=null, running=false;
+const RING_LEN=CIRC;
+ringProg.style.strokeDasharray=RING_LEN;
+
+function openTimer(sec){
+  panel.classList.add('show');
+  if(sec&&!running){setTotal(sec);}
+  if(sec)setTotal(sec,true);
+}
+function setTotal(s,keepRunning){
+  if(running&&!keepRunning)return;
+  total=s; remain=s;
+  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',parseInt(b.dataset.s)===s));
+  paint();
+}
+function paint(){
+  timeText.textContent=remain;
+  const ratio=total?remain/total:0;
+  ringProg.style.strokeDashoffset=RING_LEN*(1-ratio);
+}
+function tick(){
+  remain--;
+  if(remain<=0){
+    remain=0; paint(); stop(); finish();
+    return;
+  }
+  paint();
+}
+function start(){
+  if(running)return;
+  if(remain<=0)remain=total;
+  running=true; timeState.textContent='计时中';
+  document.getElementById('timerStart').textContent='暂停';
+  timerId=setInterval(tick,1000);
+}
+function pause(){
+  running=false; clearInterval(timerId);
+  timeState.textContent='已暂停';
+  document.getElementById('timerStart').textContent='继续';
+}
+function stop(){running=false; clearInterval(timerId);}
+function reset(){stop();remain=total;timeState.textContent='就绪';document.getElementById('timerStart').textContent='开始';paint();}
+function finish(){
+  timeState.textContent='完成 ✓';
+  document.getElementById('timerStart').textContent='开始';
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  try{const a=new Audio('data:audio/wav;base64,UklGRl9vAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ');}catch(e){}
+}
+fab.onclick=()=>panel.classList.toggle('show');
+document.getElementById('tabTimer').onclick=()=>{go('plan');openTimer(60);};
+ringProg.parentElement.onclick=()=>{};
+document.getElementById('timerStart').onclick=()=>{running?pause():start();};
+document.getElementById('timerReset').onclick=reset;
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{setTotal(parseInt(b.dataset.s));});
+
+/* ========== 主题 ========== */
+function applyTheme(t){
+  document.body.setAttribute('data-theme',t);
+  document.getElementById('themeBtn').textContent=t==='dark'?'☀️':'🌙';
+  const tb=document.getElementById('tabTheme'); if(tb)tb.querySelector('.ic').textContent=t==='dark'?'☀️':'🌙';
+  localStorage.setItem(LS_THEME,t);
+}
+function toggleTheme(){applyTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');}
+document.getElementById('themeBtn').onclick=toggleTheme;
+document.getElementById('tabTheme').onclick=toggleTheme;
+applyTheme(localStorage.getItem(LS_THEME)||'light');
+
+/* ========== 初始化 ========== */
+renderPlan();
+setupToday();
+</script>
+</body>
+</html>
